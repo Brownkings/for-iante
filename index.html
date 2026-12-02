@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>For Iantè</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" class="theme-day">
+    <canvas id="garden-canvas" aria-label="Interactive flower bouquet"></canvas>
+
+    <!-- Top bar: minimal hairline icon controls -->
+    <header class="top-bar">
+      <button id="replay-btn" class="icon-pill hidden" type="button" aria-label="Replay from start" title="Replay">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+      </button>
+      <button id="sound-btn" class="icon-pill" type="button" aria-label="Toggle sound" title="Sound">
+        <svg id="sound-on-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg id="sound-off-icon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Act 1 Overlay: Open Editorial Prompt -->
+    <section id="act1-ui" class="overlay-ui" aria-live="polite">
+      <div class="editorial-footer">
+        <p class="eyebrow">I · The Garden</p>
+        <h1 class="prompt-title">Touch each blossom to wake them</h1>
+        <p class="prompt-sub">Swipe across the stems for a breeze — more awaits once all five open.</p>
+        <div id="progress-dots" class="progress-dots" aria-label="Flowers awakened">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 2 Overlay: The Question & Minimalist Hold Ring -->
+    <section id="act2-ui" class="overlay-ui hidden" aria-live="polite">
+      <div class="question-stage">
+        <p class="eyebrow">Wait a second</p>
+        <h2 class="question-title">What are your favorite flowers again?</h2>
+        <div class="hold-target-wrap">
+          <button id="reveal-hold-btn" class="hold-btn" type="button" aria-label="Press and hold to reveal">
+            <svg class="hold-ring" viewBox="0 0 120 120">
+              <circle class="hold-ring-bg" cx="60" cy="60" r="52" />
+              <circle id="hold-ring-progress" class="hold-ring-fg" cx="60" cy="60" r="52" />
+            </svg>
+            <span class="hold-inner">
+              <!-- Fine-line botanical 4-point star / seed emblem (doesn't spoil tulips) -->
+              <svg class="hold-emblem" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3c1.6 4.8 4.2 7.4 9 9-4.8 1.6-7.4 4.2-9 9-1.6-4.8-4.2-7.4-9-9 4.8-1.6 7.4-4.2 9-9Z" />
+              </svg>
+            </span>
+          </button>
+          <p id="hold-hint" class="hold-hint">Press &amp; hold to remind me</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 3 Overlay: Tulip Bouquet Editorial Footer & Controls -->
+    <section id="act3-ui" class="overlay-ui hidden" aria-live="polite">
+      <div class="editorial-footer">
+        <p id="tulip-eyebrow" class="eyebrow">For Iantè</p>
+        <h2 id="tulip-headline" class="tulip-headline">told you mine would be better</h2>
+        <p class="tulip-subhint">Tap any tulip or swipe for a breeze</p>
+
+        <div class="tulip-controls">
+          <button id="breeze-btn" class="control-pill" type="button">
+            <span>Breeze</span>
+          </button>
+          <button id="theme-btn" class="control-pill" type="button">
+            <span id="theme-label">Night Glow</span>
+          </button>
+          <button id="plant-mode-btn" class="control-pill" type="button">
+            <span>Plant Seeds</span>
+          </button>
+          <button id="note-btn" class="control-pill accent" type="button">
+            <span>Read Note</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Seed Packet -> Water -> Grow -> 3D Inspector Overlay -->
+    <section id="garden3d-overlay" class="garden3d-overlay hidden" aria-live="polite">
+      <div class="garden3d-topbar">
+        <button id="back-to-bouquet-btn" class="control-pill" type="button">← Bouquet</button>
+        <span id="garden3d-stage-pill" class="stage-pill">01 · Seed Packet</span>
+      </div>
+
+      <!-- Garden Bed Canvas -->
+      <canvas id="plant-canvas" aria-label="Interactive tulip planter"></canvas>
+
+      <!-- Bottom Action Dock -->
+      <div id="plant-dock" class="plant-dock">
+        <p id="plant-instruction" class="plant-instruction">
+          Tap the seed packet to plant Iantè’s tulip bulbs
+        </p>
+
+        <div class="plant-tools">
+          <button id="seed-packet-btn" class="seed-envelope active" type="button">
+            <span class="envelope-frame">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21v-9" />
+                <path d="M12 12c-3.5 0-5.5-2.6-5.5-6.2 0-1.4.4-2.5 1-3.3 1.8.8 3.2 2.1 4.5 4 1.3-1.9 2.7-3.2 4.5-4 .6.8 1 1.9 1 3.3 0 3.6-2 6.2-5.5 6.2Z" />
+                <path d="M12 17c-2.5 0-4.5-1.2-5.5-3" />
+                <path d="M12 17c2.5 0 4.5-1.2 5.5-3" />
+              </svg>
+              <span class="packet-label">TULIPA · V</span>
+            </span>
+            <span class="tool-title">Open Seed Packet</span>
+          </button>
+
+          <button id="water-can-btn" class="water-tool hidden" type="button">
+            <span class="water-tool-row">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+              <span class="tool-title" id="water-btn-label">Hold to Water</span>
+            </span>
+            <span class="water-meter"><span id="water-meter-fill"></span></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3D Flower Inspector View -->
+      <div id="inspector-3d" class="inspector-3d hidden" role="dialog" aria-modal="true" aria-labelledby="inspector-title">
+        <div class="inspector-topbar">
+          <button id="inspector-close" class="control-pill" type="button">← Garden</button>
+          <span class="stage-pill">3D · Drag to Spin</span>
+        </div>
+
+        <div id="three-mount" class="three-mount"></div>
+
+        <div class="inspector-footer">
+          <p id="inspector-variety" class="eyebrow">Variety 1 of 5</p>
+          <h3 id="inspector-title" class="inspector-title">Velvet Rose Tulip</h3>
+          <p id="inspector-desc" class="inspector-desc">Drag with one finger to rotate 360° · Pinch to zoom</p>
+          <div class="inspector-nav">
+            <button id="prev-tulip-btn" class="control-pill" type="button">← Prev</button>
+            <button id="next-tulip-btn" class="control-pill" type="button">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Personal Note Modal (Stationery Card) -->
+    <div id="note-modal" class="note-modal hidden" role="dialog" aria-modal="true" aria-labelledby="note-title">
+      <div class="note-backdrop" id="note-backdrop"></div>
+      <div class="note-card">
+        <div class="note-inner-border">
+          <button id="note-close" class="note-close" type="button" aria-label="Close note">&times;</button>
+          <p class="note-kicker">A note for you</p>
+          <h3 id="note-title" class="note-heading">Hey Iantè,</h3>
+          <p id="note-body" class="note-body">
+            Proper one for you — with your actual favorite flowers. Tap the tulips whenever you want a little calm.
+          </p>
+          <p id="note-signoff" class="note-signoff">— Brown</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script type="module" src="garden3d.js"></script>
+</body>
+</html>
