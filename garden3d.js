@@ -513,16 +513,20 @@ function drawGrowingPlanterTulip(pt, sx, sy, g, t, isNightMode) {
     pCtx.fill();
     pCtx.restore();
 
-    // Calyx
+    // Smooth stem-to-cup transition (no bulbous calyx oval)
     pCtx.beginPath();
-    pCtx.ellipse(0, 2, 7, 3.8, 0, 0, Math.PI * 2);
-    pCtx.fillStyle = "#548a58";
+    pCtx.moveTo(-2.6, 4);
+    pCtx.quadraticCurveTo(0, -1, 2.6, 4);
+    pCtx.lineTo(4.2, -2);
+    pCtx.lineTo(-4.2, -2);
+    pCtx.closePath();
+    pCtx.fillStyle = "#659268";
     pCtx.fill();
 
     // Inner velvety throat + golden stamen hints
     pCtx.beginPath();
     pCtx.moveTo(-12, -15);
-    pCtx.quadraticCurveTo(0, -54, 12, -15);
+    pCtx.quadraticCurveTo(0, -52, 12, -15);
     pCtx.quadraticCurveTo(0, -4, -12, -15);
     pCtx.fillStyle = v.throatColor;
     pCtx.fill();
@@ -540,59 +544,64 @@ function drawGrowingPlanterTulip(pt, sx, sy, g, t, isNightMode) {
       pCtx.fill();
     });
 
-    // Back-center peeking petal
+    // Back-center peeking petal (rounded obovate dome)
     pCtx.beginPath();
-    pCtx.moveTo(-11, -30);
-    pCtx.quadraticCurveTo(0, -70 - open * 14, 11, -30);
+    pCtx.moveTo(-11, -26);
+    pCtx.bezierCurveTo(-12, -52 - open * 8, -5, -61 - open * 10, 0, -61 - open * 10);
+    pCtx.bezierCurveTo(5, -61 - open * 10, 12, -52 - open * 8, 11, -26);
     pCtx.closePath();
     pCtx.fillStyle = v.tipColor;
     pCtx.fill();
-    pCtx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    pCtx.strokeStyle = "rgba(255, 255, 255, 0.3)";
     pCtx.lineWidth = 0.75;
     pCtx.stroke();
 
-    // Outer left & right petals
+    // Outer left & right petals (rounded obovate tulip silhouette)
     [-1, 1].forEach((side) => {
       pCtx.save();
-      pCtx.rotate(side * (0.17 + open));
-      const grad = pCtx.createLinearGradient(side * 24, -58, 0, 0);
+      pCtx.rotate(side * (0.15 + open));
+      const grad = pCtx.createLinearGradient(side * 24, -56, 0, 0);
       grad.addColorStop(0, v.tipColor);
       grad.addColorStop(0.36, v.midColor);
-      grad.addColorStop(1, v.baseColor);
+      grad.addColorStop(0.9, v.baseColor);
+      grad.addColorStop(1, "#9aa878");
       pCtx.beginPath();
-      pCtx.moveTo(0, 0);
-      pCtx.bezierCurveTo(side * 27, -7, side * 30, -44, side * 11, -60);
-      pCtx.bezierCurveTo(side * 2, -49, side * -3, -24, 0, 0);
+      pCtx.moveTo(0, 1);
+      pCtx.bezierCurveTo(side * 22, -4, side * 30, -34, side * 16, -53);
+      pCtx.bezierCurveTo(side * 10, -60, side * 2, -52, side * -2, -26);
+      pCtx.quadraticCurveTo(side * -3, -10, 0, 1);
       pCtx.fillStyle = grad;
       pCtx.fill();
-      pCtx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+      pCtx.strokeStyle = "rgba(255, 255, 255, 0.26)";
       pCtx.lineWidth = 0.75;
       pCtx.stroke();
       pCtx.restore();
     });
 
-    // Front center hero petal
-    const cGrad = pCtx.createLinearGradient(-8, -62, 6, 2);
+    // Front center hero petal (broadly rounded obovate silhouette)
+    const cGrad = pCtx.createLinearGradient(-8, -58, 6, 2);
     cGrad.addColorStop(0, v.tipColor);
-    cGrad.addColorStop(0.3, v.midColor);
-    cGrad.addColorStop(1, v.baseColor);
+    cGrad.addColorStop(0.32, v.midColor);
+    cGrad.addColorStop(0.92, v.baseColor);
+    cGrad.addColorStop(1, "#9aa878");
     pCtx.beginPath();
     pCtx.moveTo(0, 2);
-    pCtx.bezierCurveTo(-21, -4, -23, -41, 0, -60);
-    pCtx.bezierCurveTo(23, -41, 21, -4, 0, 2);
+    pCtx.bezierCurveTo(-18, -2, -25, -34, -11, -51);
+    pCtx.bezierCurveTo(-4, -57, 4, -57, 11, -51);
+    pCtx.bezierCurveTo(25, -34, 18, -2, 0, 2);
     pCtx.fillStyle = cGrad;
     pCtx.fill();
-    pCtx.strokeStyle = "rgba(255, 255, 255, 0.48)";
-    pCtx.lineWidth = 1.05;
+    pCtx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+    pCtx.lineWidth = 1.0;
     pCtx.stroke();
 
-    // Organic petal veins
-    pCtx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-    pCtx.lineWidth = 0.75;
+    // Delicate botanical micro-veins
+    pCtx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    pCtx.lineWidth = 0.7;
     [-6, -2.5, 0, 2.5, 6].forEach((vx) => {
       pCtx.beginPath();
       pCtx.moveTo(vx * 0.35, -4);
-      pCtx.quadraticCurveTo(vx * 1.4, -26, vx * 0.65, -48);
+      pCtx.quadraticCurveTo(vx * 1.4, -24, vx * 0.8, -46);
       pCtx.stroke();
     });
 
@@ -738,48 +747,58 @@ function createPetalMaps(variety) {
   b.height = 512;
   const bg = b.getContext("2d");
 
-  // Rich botanical gradient with deeper throat base & luminous edge
+  // Rich botanical gradient matching real tulip petals (pale sage-cream claw -> deep throat -> saturated mid -> luminous blush edge)
   const grad = g.createLinearGradient(0, 512, 0, 0);
-  grad.addColorStop(0.0, variety.throatColor);
-  grad.addColorStop(0.14, variety.baseColor);
-  grad.addColorStop(0.52, variety.midColor);
-  grad.addColorStop(0.88, variety.tipColor);
-  grad.addColorStop(1.0, "#ffffff");
+  grad.addColorStop(0.0, "#c8cfa2");
+  grad.addColorStop(0.05, variety.throatColor);
+  grad.addColorStop(0.18, variety.baseColor);
+  grad.addColorStop(0.58, variety.midColor);
+  grad.addColorStop(0.92, variety.tipColor);
+  grad.addColorStop(1.0, variety.tipColor);
   g.fillStyle = grad;
+  g.fillRect(0, 0, 512, 512);
+
+  // Subtle translucent edge halo
+  const edgeGrad = g.createLinearGradient(0, 0, 512, 0);
+  edgeGrad.addColorStop(0.0, "rgba(255, 250, 248, 0.22)");
+  edgeGrad.addColorStop(0.14, "rgba(255, 255, 255, 0)");
+  edgeGrad.addColorStop(0.86, "rgba(255, 255, 255, 0)");
+  edgeGrad.addColorStop(1.0, "rgba(255, 250, 248, 0.22)");
+  g.fillStyle = edgeGrad;
   g.fillRect(0, 0, 512, 512);
 
   // Neutral mid-grey bump base
   bg.fillStyle = "#808080";
   bg.fillRect(0, 0, 512, 512);
 
-  // Fine organic branching veins (both color + bump relief)
-  for (let i = 0; i < 34; i++) {
-    const t = i / 33;
+  // Fine organic botanical micro-striations (delicate color + subtle bump relief)
+  for (let i = 0; i < 56; i++) {
+    const t = i / 55;
     const x = t * 512;
-    const startX = 256 + (x - 256) * 0.22;
-    const ctrlX = 256 + (x - 256) * 0.88;
+    const startX = 256 + (x - 256) * 0.25;
+    const ctrlX = 256 + (x - 256) * 0.9;
 
     g.beginPath();
     g.moveTo(startX, 512);
     g.quadraticCurveTo(ctrlX, 256, x, 8);
-    g.strokeStyle = i % 2 === 0 ? "rgba(255, 255, 255, 0.16)" : "rgba(65, 10, 28, 0.1)";
-    g.lineWidth = i % 4 === 0 ? 2.4 : 1.4;
+    g.strokeStyle = i % 2 === 0 ? "rgba(255, 255, 255, 0.065)" : "rgba(55, 10, 24, 0.05)";
+    g.lineWidth = i % 5 === 0 ? 1.8 : 1.0;
     g.stroke();
 
     bg.beginPath();
     bg.moveTo(startX, 512);
     bg.quadraticCurveTo(ctrlX, 256, x, 8);
-    bg.strokeStyle = i % 2 === 0 ? "rgba(235, 235, 235, 0.55)" : "rgba(95, 95, 95, 0.45)";
-    bg.lineWidth = i % 4 === 0 ? 2.6 : 1.5;
+    bg.strokeStyle = i % 2 === 0 ? "rgba(210, 210, 210, 0.4)" : "rgba(105, 105, 105, 0.35)";
+    bg.lineWidth = i % 5 === 0 ? 2.0 : 1.2;
     bg.stroke();
   }
 
-  // Subtle satin micro-grain
-  for (let n = 0; n < 1400; n++) {
+  // Velvety cellular micro-grain
+  for (let n = 0; n < 1800; n++) {
     const nx = Math.random() * 512;
     const ny = Math.random() * 512;
-    bg.fillStyle = n % 2 === 0 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-    bg.fillRect(nx, ny, 1.5, 4);
+    bg.fillStyle = n % 2 === 0 ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)";
+    bg.fillRect(nx, ny, 1.4, 3.5);
   }
 
   const colorMap = new THREE.CanvasTexture(c);
@@ -802,30 +821,32 @@ function createLeafMaps(stemColor) {
   b.height = 512;
   const bg = b.getContext("2d");
 
+  // Glaucous sage-green palette matching real tulip foliage
   const grad = g.createLinearGradient(0, 512, 0, 0);
-  grad.addColorStop(0, "#2f5735");
-  grad.addColorStop(0.5, stemColor);
-  grad.addColorStop(1, "#79b378");
+  grad.addColorStop(0, "#466e4c");
+  grad.addColorStop(0.45, "#5e8c64");
+  grad.addColorStop(0.88, "#7da880");
+  grad.addColorStop(1, "#94ba95");
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 512);
 
   bg.fillStyle = "#808080";
   bg.fillRect(0, 0, 256, 512);
 
-  for (let i = 0; i < 20; i++) {
-    const x = (i / 19) * 256;
+  for (let i = 0; i < 24; i++) {
+    const x = (i / 23) * 256;
     g.beginPath();
-    g.moveTo(128 + (x - 128) * 0.2, 512);
+    g.moveTo(128 + (x - 128) * 0.25, 512);
     g.lineTo(x, 0);
-    g.strokeStyle = i === 9 || i === 10 ? "rgba(220, 245, 210, 0.24)" : "rgba(255, 255, 255, 0.08)";
-    g.lineWidth = i === 9 || i === 10 ? 3 : 1.2;
+    g.strokeStyle = i === 11 || i === 12 ? "rgba(220, 240, 210, 0.22)" : "rgba(255, 255, 255, 0.06)";
+    g.lineWidth = i === 11 || i === 12 ? 2.6 : 1.0;
     g.stroke();
 
     bg.beginPath();
-    bg.moveTo(128 + (x - 128) * 0.2, 512);
+    bg.moveTo(128 + (x - 128) * 0.25, 512);
     bg.lineTo(x, 0);
-    bg.strokeStyle = "rgba(210, 210, 210, 0.45)";
-    bg.lineWidth = 1.5;
+    bg.strokeStyle = "rgba(205, 205, 205, 0.38)";
+    bg.lineWidth = 1.4;
     bg.stroke();
   }
 
@@ -836,14 +857,14 @@ function createLeafMaps(stemColor) {
 }
 
 function buildSculptedPetalGeometry(
-  halfAngle = 0.6,
-  height = 1.4,
+  halfAngle = 0.72,
+  height = 1.38,
   baseRadius = 0.07,
   bellyRadius = 0.42,
-  tipRadius = 0.25,
+  tipRadius = 0.27,
   rufflePhase = 0
 ) {
-  const geo = new THREE.PlaneGeometry(1, height, 28, 36);
+  const geo = new THREE.PlaneGeometry(1, height, 30, 38);
   const pos = geo.attributes.position;
 
   for (let i = 0; i < pos.count; i++) {
@@ -851,21 +872,33 @@ function buildSculptedPetalGeometry(
     const y = pos.getY(i) + height * 0.5;
     const v = Math.max(0, Math.min(1, y / height)); // 0..1
 
-    // Smooth egg-cup radial profile (strictly separated at base & belly -> zero clipping)
-    const eggCurve = Math.sin(v * Math.PI * 0.88);
-    const rCenter = baseRadius + (bellyRadius - baseRadius) * eggCurve + (tipRadius - baseRadius) * Math.pow(v, 2.4) * 0.28;
+    // Real tulip goblet/egg-cup radial curve: gently rounded base, full belly at v~0.42, soft inward curve at top
+    const eggCurve = Math.sin(v * Math.PI * 0.85);
+    const rCenter =
+      baseRadius +
+      (bellyRadius - baseRadius) * eggCurve +
+      (tipRadius - baseRadius) * Math.pow(v, 2.2) * 0.25;
 
-    // Taper angular width smoothly to 0 at tip (v=1) while wrapping cleanly at the base (v=0)
-    const widthFactor = 0.68 * Math.pow(1 - v, 2.2) + Math.sin(Math.pow(v, 0.72) * Math.PI) * 0.95;
-    const theta = u * halfAngle * widthFactor;
+    // Broadly obovate silhouette (wider upper half, rounded dome at top — never a sharp spear)
+    let domeWidth;
+    if (v < 0.62) {
+      const tLow = v / 0.62;
+      domeWidth = 0.66 + 0.34 * Math.sin(tLow * Math.PI * 0.5);
+    } else {
+      const tTop = (v - 0.62) / 0.38;
+      domeWidth = Math.sqrt(Math.max(0, 1 - tTop * tTop * 0.96));
+    }
+    const theta = u * halfAngle * domeWidth;
 
-    // Subtle organic cupping & edge ruffle
-    const r = rCenter + (1 - u * u) * 0.014 * Math.sin(v * Math.PI) + Math.sin(u * 4.0 + rufflePhase) * 0.006 * Math.pow(v, 2.0);
+    const r =
+      rCenter +
+      (1 - u * u) * 0.015 * Math.sin(v * Math.PI) +
+      Math.sin(u * 3.8 + rufflePhase) * 0.005 * Math.pow(v, 2.0);
     const nx = r * Math.sin(theta);
     const nz = r * Math.cos(theta);
 
-    // Arch upper margin into a natural rounded tulip tip
-    const tipArch = Math.pow(v, 2.5) * (1 - u * u) * 0.1;
+    // Broadly rounded upper dome curve (matches real tulip_sky.jpg silhouette)
+    const tipArch = Math.pow(v, 2.2) * (1 - u * u) * 0.075;
     const ny = y + tipArch;
 
     pos.setXYZ(i, nx, ny, nz);
@@ -875,8 +908,8 @@ function buildSculptedPetalGeometry(
   return geo;
 }
 
-function buildSculptedLeafGeometry(width = 0.56, height = 2.1) {
-  const geo = new THREE.PlaneGeometry(width, height, 18, 30);
+function buildSculptedLeafGeometry(width = 0.64, height = 2.05) {
+  const geo = new THREE.PlaneGeometry(width, height, 20, 32);
   const pos = geo.attributes.position;
 
   for (let i = 0; i < pos.count; i++) {
@@ -885,12 +918,15 @@ function buildSculptedLeafGeometry(width = 0.56, height = 2.1) {
     const u = Math.max(-1, Math.min(1, x / (width * 0.5)));
     const v = Math.max(0, Math.min(1, y / height));
 
-    const taper = Math.sin(Math.pow(v, 0.58) * Math.PI);
-    const wave = Math.sin(v * Math.PI * 2.2) * 0.045 * v;
+    // Broad tulip leaf tapering cleanly to a single hooded tip (no V-notch)
+    const taper = v < 0.55 ? 0.55 + 0.45 * Math.sin((v / 0.55) * Math.PI * 0.5) : Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.55) / 0.45, 2)));
+    const wave = Math.sin(v * Math.PI * 2.0) * 0.035 * v * (1 - v * 0.6);
     const nx = x * taper + wave;
-    const vFold = Math.abs(u) * 0.085 * (1 - v * 0.5);
-    const arch = Math.pow(v, 1.75) * 0.68;
-    pos.setXYZ(i, nx, y * (1 - v * 0.12), arch + vFold);
+    // Deep boat-like U-channel converging smoothly at the tip
+    const tipFade = 1 - Math.pow(v, 2.5);
+    const channel = ((1 - u * u) * -0.075 * Math.sin(v * Math.PI * 0.85) + Math.abs(u) * 0.035) * tipFade;
+    const arch = Math.pow(v, 1.85) * 0.62;
+    pos.setXYZ(i, nx, y * (1 - v * 0.1), arch + channel);
   }
 
   geo.computeVertexNormals();
@@ -928,33 +964,31 @@ function build3DTulip(variety) {
   ]);
   const stemGeo = new THREE.TubeGeometry(stemCurve, 32, 0.056, 16, false);
   const stemMat = new THREE.MeshPhysicalMaterial({
-    color: variety.stemColor,
-    roughness: 0.46,
-    clearcoat: 0.22,
-    clearcoatRoughness: 0.45,
+    color: "#6b966b",
+    roughness: 0.62,
+    clearcoat: 0.08,
   });
   const stemMesh = new THREE.Mesh(stemGeo, stemMat);
   group.add(stemMesh);
 
-  // Smooth flared green receptacle / calyx that seats all 6 petals
-  const receptacle = new THREE.Mesh(new THREE.SphereGeometry(0.135, 24, 16), stemMat);
-  receptacle.position.set(0, 0.02, 0);
-  receptacle.scale.set(1.0, 0.62, 1.0);
-  group.add(receptacle);
-
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.058, 0.14, 18), stemMat);
-  collar.position.set(0, -0.04, 0);
+  // Seamless tapered stem-to-receptacle transition (seats outer petals at 0.088 with zero gap)
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.096, 0.056, 0.12, 22), stemMat);
+  collar.position.set(0, -0.005, 0);
   group.add(collar);
 
-  // Two sculpted 3D arching leaves attached cleanly to the outer wall of the stem (no clipping)
+  const receptacle = new THREE.Mesh(new THREE.SphereGeometry(0.105, 22, 16), stemMat);
+  receptacle.position.set(0, 0.03, 0);
+  receptacle.scale.set(1.0, 0.55, 1.0);
+  group.add(receptacle);
+
+  // Two sculpted glaucous 3D arching leaves
   const leafGeo = buildSculptedLeafGeometry();
   const leafMat = new THREE.MeshPhysicalMaterial({
     map: leafTex,
     bumpMap: leafBump,
-    bumpScale: 0.014,
-    roughness: 0.42,
-    clearcoat: 0.24,
-    clearcoatRoughness: 0.4,
+    bumpScale: 0.012,
+    roughness: 0.65,
+    clearcoat: 0.08,
     side: THREE.DoubleSide,
   });
 
@@ -976,13 +1010,13 @@ function build3DTulip(variety) {
   attachLeaf(0.28, 0.45, 0.24, 1.0);
   attachLeaf(0.45, Math.PI + 0.65, 0.28, 0.82);
 
-  // 3 Inner Petals + 3 Outer Petals on concentric polar shells (mathematically zero clipping)
+  // 3 Inner Petals + 3 Outer Petals on concentric polar shells (matching real obovate tulip cup)
   for (let i = 0; i < 3; i++) {
     const angle = (i / 3) * Math.PI * 2;
-    const innerH = 1.34 + (i % 2) * 0.05;
-    const outerH = 1.43 + ((i + 1) % 2) * 0.06;
-    const innerGeo = buildSculptedPetalGeometry(0.72, innerH, 0.045, 0.35, 0.21, i * 1.3);
-    const outerGeo = buildSculptedPetalGeometry(0.80, outerH, 0.11, 0.44, 0.28, i * 1.7 + 0.8);
+    const innerH = 1.24 + (i % 2) * 0.04;
+    const outerH = 1.32 + ((i + 1) % 2) * 0.05;
+    const innerGeo = buildSculptedPetalGeometry(0.75, innerH, 0.04, 0.34, 0.21, i * 1.3);
+    const outerGeo = buildSculptedPetalGeometry(0.84, outerH, 0.088, 0.42, 0.27, i * 1.7 + 0.8);
 
     const innerPivot = new THREE.Group();
     innerPivot.rotation.y = angle;
@@ -997,7 +1031,7 @@ function build3DTulip(variety) {
 
     // Crystal-clear refractive 3D dew drops seated cleanly on the outer petal surface
     if (i < 2) {
-      const dewGeo = new THREE.SphereGeometry(0.024, 20, 20);
+      const dewGeo = new THREE.SphereGeometry(0.022, 20, 20);
       const dewMat = new THREE.MeshPhysicalMaterial({
         color: "#ffffff",
         roughness: 0.02,
@@ -1008,62 +1042,84 @@ function build3DTulip(variety) {
         clearcoat: 1.0,
       });
       const uD = i === 0 ? 0.16 : -0.14;
-      const vD = i === 0 ? 0.52 : 0.58;
-      const eggD = Math.sin(vD * Math.PI * 0.88);
-      const rCenterD = 0.11 + (0.44 - 0.11) * eggD + (0.28 - 0.11) * Math.pow(vD, 2.4) * 0.28;
-      const widthD = 0.68 * Math.pow(1 - vD, 2.2) + Math.sin(Math.pow(vD, 0.72) * Math.PI) * 0.95;
-      const thetaD = uD * 0.80 * widthD;
-      const rSurface = rCenterD + (1 - uD * uD) * 0.014 * Math.sin(vD * Math.PI) + 0.014;
-      const yD = vD * outerH + Math.pow(vD, 2.5) * (1 - uD * uD) * 0.1;
+      const vD = i === 0 ? 0.48 : 0.54;
+      const eggD = Math.sin(vD * Math.PI * 0.85);
+      const rCenterD = 0.088 + (0.42 - 0.088) * eggD + (0.27 - 0.088) * Math.pow(vD, 2.2) * 0.25;
+      const domeD = 0.66 + 0.34 * Math.sin((vD / 0.62) * Math.PI * 0.5);
+      const thetaD = uD * 0.84 * domeD;
+      const rSurface = rCenterD + (1 - uD * uD) * 0.015 * Math.sin(vD * Math.PI) + 0.012;
+      const yD = vD * outerH + Math.pow(vD, 2.2) * (1 - uD * uD) * 0.075;
 
       const dew = new THREE.Mesh(dewGeo, dewMat);
       dew.position.set(rSurface * Math.sin(thetaD), yD, rSurface * Math.cos(thetaD));
       dew.rotation.y = thetaD;
-      dew.scale.set(1, 1.18, 0.58);
+      dew.scale.set(1, 1.15, 0.55);
       outerPivot.add(dew);
     }
 
     group.add(outerPivot);
   }
 
-  // Detailed 3-Lobed Pistil & 6 Golden-Dusted Stamens inside the cup (cleanly spaced, zero clipping)
-  const pistilMat = new THREE.MeshPhysicalMaterial({ color: "#e8efb8", roughness: 0.42, sheen: 0.3 });
-  const pistil = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.042, 0.50, 16), pistilMat);
-  pistil.position.y = 0.31;
+  // Real-photo accurate 3-sided Pistil, drooping 3-lobed Stigma, & 6 tapering Stamens (tulip_pistil.jpg)
+  const pistilMat = new THREE.MeshPhysicalMaterial({
+    color: "#ecf0ba",
+    roughness: 0.48,
+    sheen: 0.35,
+  });
+  // 3-sided prismatic ovary column
+  const pistil = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.048, 0.48, 6), pistilMat);
+  pistil.position.y = 0.29;
   group.add(pistil);
 
+  // 3 thick drooping stigma lobes curling outward & slightly down from top of column
   for (let l = 0; l < 3; l++) {
     const la = (l / 3) * Math.PI * 2;
-    const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 14), pistilMat);
-    lobe.position.set(Math.cos(la) * 0.024, 0.565, Math.sin(la) * 0.024);
-    lobe.scale.set(1.1, 0.72, 1.1);
-    group.add(lobe);
+    const lobePivot = new THREE.Group();
+    lobePivot.position.set(0, 0.53, 0);
+    lobePivot.rotation.y = la;
+
+    const lobeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.01, 0.01),
+      new THREE.Vector3(0, 0.028, 0.045),
+      new THREE.Vector3(0, 0.005, 0.075),
+      new THREE.Vector3(0, -0.045, 0.082),
+    ]);
+    const lobeMesh = new THREE.Mesh(new THREE.TubeGeometry(lobeCurve, 12, 0.022, 10, false), pistilMat);
+    lobePivot.add(lobeMesh);
+
+    const lobeTip = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), pistilMat);
+    lobeTip.position.set(0, -0.045, 0.082);
+    lobePivot.add(lobeTip);
+    group.add(lobePivot);
   }
 
-  const filamentMat = new THREE.MeshStandardMaterial({ color: "#f2e5b5", roughness: 0.5 });
+  const filamentMat = new THREE.MeshStandardMaterial({ color: "#e8df9e", roughness: 0.55 });
   const antherMat = new THREE.MeshStandardMaterial({
-    color: "#f5b83d",
-    emissive: "#8a520a",
-    emissiveIntensity: 0.35,
-    roughness: 0.35,
+    color: "#d49828",
+    emissive: "#5e3606",
+    emissiveIntensity: 0.25,
+    roughness: 0.65,
   });
 
   for (let s = 0; s < 6; s++) {
-    const a = (s / 6) * Math.PI * 2;
+    const a = (s / 6) * Math.PI * 2 + Math.PI / 6;
     const stamenPivot = new THREE.Group();
     stamenPivot.rotation.y = a;
 
-    // Shared local arm so filament and anther align seamlessly with zero joint clipping
     const arm = new THREE.Group();
-    arm.position.set(0, 0.08, 0.09);
-    arm.rotation.x = 0.14;
+    arm.position.set(0, 0.06, 0.085);
+    arm.rotation.x = 0.22;
 
-    const filament = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.014, 0.38, 10), filamentMat);
-    filament.position.y = 0.19;
+    // Flattened tapering filament
+    const filament = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.02, 0.26, 10), filamentMat);
+    filament.position.y = 0.13;
+    filament.scale.set(1.25, 1, 0.7);
     arm.add(filament);
 
-    const anther = new THREE.Mesh(new THREE.CapsuleGeometry(0.021, 0.085, 8, 12), antherMat);
-    anther.position.y = 0.42;
+    // Long velvety pollen anther reaching ~75% up the pistil
+    const anther = new THREE.Mesh(new THREE.CapsuleGeometry(0.019, 0.15, 8, 12), antherMat);
+    anther.position.y = 0.32;
+    anther.scale.set(1.15, 1, 0.8);
     arm.add(anther);
 
     stamenPivot.add(arm);

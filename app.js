@@ -695,16 +695,20 @@ function drawTulip(tulip, tSec, elapsed) {
     ctx.fill();
   }
 
-  // Calyx / stem-to-flower base
+  // Smooth stem-to-receptacle flare (matches real tulip_sky.jpg, no bulbous oval)
   ctx.beginPath();
-  ctx.ellipse(0, 2, 7.5, 4.2, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#548a58";
+  ctx.moveTo(-2.8, 4);
+  ctx.quadraticCurveTo(0, -1, 2.8, 4);
+  ctx.lineTo(4.5, -2);
+  ctx.lineTo(-4.5, -2);
+  ctx.closePath();
+  ctx.fillStyle = lerpHex("#659268", "#80734d", w);
   ctx.fill();
 
   // Inner dark velvety throat + subtle golden stamen hints
   ctx.beginPath();
   ctx.moveTo(-13, -16);
-  ctx.quadraticCurveTo(0, -58, 13, -16);
+  ctx.quadraticCurveTo(0, -54, 13, -16);
   ctx.quadraticCurveTo(0, -4, -13, -16);
   ctx.fillStyle = pal.throat;
   ctx.fill();
@@ -722,79 +726,86 @@ function drawTulip(tulip, tSec, elapsed) {
     ctx.fill();
   });
 
-  // Back-center peeking petal tip
+  // Back-center peeking petal (broadly rounded obovate dome)
   ctx.beginPath();
-  ctx.moveTo(-12, -32);
-  ctx.quadraticCurveTo(0, -75 - open * 16, 12, -32);
+  ctx.moveTo(-12, -28);
+  ctx.bezierCurveTo(-13, -54 - open * 10, -6, -64 - open * 12, 0, -64 - open * 12);
+  ctx.bezierCurveTo(6, -64 - open * 12, 13, -54 - open * 10, 12, -28);
   ctx.closePath();
   ctx.fillStyle = pal.inner;
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+  ctx.lineWidth = 0.75;
   ctx.stroke();
 
-  // Left outer cup petal
+  // Left outer cup petal (rounded obovate tulip silhouette)
   ctx.save();
-  ctx.rotate(-0.18 - open);
-  const leftGrad = ctx.createLinearGradient(-28, -62, 4, 0);
+  ctx.rotate(-0.16 - open);
+  const leftGrad = ctx.createLinearGradient(-28, -60, 4, 0);
   leftGrad.addColorStop(0, pal.rim);
-  leftGrad.addColorStop(0.32, pal.mid);
-  leftGrad.addColorStop(1, pal.outer);
+  leftGrad.addColorStop(0.34, pal.mid);
+  leftGrad.addColorStop(0.88, pal.outer);
+  leftGrad.addColorStop(1, lerpHex("#9aa878", "#80734d", w));
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.bezierCurveTo(-30, -8, -33, -48, -12, -64);
-  ctx.bezierCurveTo(-2, -53, 4, -26, 0, 0);
+  ctx.moveTo(0, 1);
+  ctx.bezierCurveTo(-24, -4, -33, -36, -18, -56);
+  ctx.bezierCurveTo(-11, -63, -2, -55, 2, -28);
+  ctx.quadraticCurveTo(3, -10, 0, 1);
   ctx.fillStyle = leftGrad;
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
-  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+  ctx.lineWidth = 0.75;
   ctx.stroke();
   ctx.restore();
 
-  // Right outer cup petal
+  // Right outer cup petal (rounded obovate tulip silhouette)
   ctx.save();
-  ctx.rotate(0.18 + open);
-  const rightGrad = ctx.createLinearGradient(28, -62, -4, 0);
+  ctx.rotate(0.16 + open);
+  const rightGrad = ctx.createLinearGradient(28, -60, -4, 0);
   rightGrad.addColorStop(0, pal.rim);
-  rightGrad.addColorStop(0.32, pal.mid);
-  rightGrad.addColorStop(1, pal.outer);
+  rightGrad.addColorStop(0.34, pal.mid);
+  rightGrad.addColorStop(0.88, pal.outer);
+  rightGrad.addColorStop(1, lerpHex("#9aa878", "#80734d", w));
   ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.bezierCurveTo(30, -8, 33, -48, 12, -64);
-  ctx.bezierCurveTo(2, -53, -4, -26, 0, 0);
+  ctx.moveTo(0, 1);
+  ctx.bezierCurveTo(24, -4, 33, -36, 18, -56);
+  ctx.bezierCurveTo(11, -63, 2, -55, -2, -28);
+  ctx.quadraticCurveTo(-3, -10, 0, 1);
   ctx.fillStyle = rightGrad;
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
-  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+  ctx.lineWidth = 0.75;
   ctx.stroke();
   ctx.restore();
 
-  // Front center overlapping petal (hero petal)
-  const centerGrad = ctx.createLinearGradient(-10, -66, 8, 2);
+  // Front center overlapping petal (broadly rounded obovate hero petal)
+  const centerGrad = ctx.createLinearGradient(-10, -60, 8, 2);
   centerGrad.addColorStop(0, pal.rim);
-  centerGrad.addColorStop(0.25, pal.inner);
-  centerGrad.addColorStop(0.68, pal.mid);
-  centerGrad.addColorStop(1, pal.outer);
+  centerGrad.addColorStop(0.28, pal.inner);
+  centerGrad.addColorStop(0.7, pal.mid);
+  centerGrad.addColorStop(0.94, pal.outer);
+  centerGrad.addColorStop(1, lerpHex("#9aa878", "#80734d", w));
 
   ctx.beginPath();
   ctx.moveTo(0, 2);
-  ctx.bezierCurveTo(-23, -4, -25, -44, 0, -64);
-  ctx.bezierCurveTo(25, -44, 23, -4, 0, 2);
+  ctx.bezierCurveTo(-20, -2, -27, -36, -12, -54);
+  ctx.bezierCurveTo(-5, -60, 5, -60, 12, -54);
+  ctx.bezierCurveTo(27, -36, 20, -2, 0, 2);
   ctx.fillStyle = centerGrad;
   ctx.fill();
 
   // Soft rim highlight on hero petal
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
-  ctx.lineWidth = 1.15;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+  ctx.lineWidth = 1.05;
   ctx.stroke();
 
-  // Fine organic petal veins
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
-  ctx.lineWidth = 0.8;
+  // Delicate botanical petal micro-veins
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+  ctx.lineWidth = 0.7;
   [-7, -3, 0, 3, 7].forEach((vx) => {
     ctx.beginPath();
     ctx.moveTo(vx * 0.35, -4);
-    ctx.quadraticCurveTo(vx * 1.45, -28, vx * 0.65, -52);
+    ctx.quadraticCurveTo(vx * 1.45, -26, vx * 0.85, -50);
     ctx.stroke();
   });
 
